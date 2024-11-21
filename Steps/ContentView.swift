@@ -3,7 +3,11 @@ import MijickCalendarView
 
 struct ContentView: View {
     @State private var selectedDate: Date? = Date()
-    @State private var selectedMonth: Date = Date()
+    @State private var selectedMonth: Date = {
+        let calendar = Calendar.current
+        let today = Date()
+        return calendar.date(from: calendar.dateComponents([.year, .month], from: today)) ?? today
+    }()
     @StateObject var viewModel: CalendarViewModel
 
     init(viewModel: CalendarViewModel = CalendarViewModel()) {
@@ -15,7 +19,7 @@ struct ContentView: View {
             // Lépésszámok a tetején
             HStack {
                 // Összes lépés bal oldalon
-                Text("\(Int(viewModel.monthlyTotalSteps))")
+                Text("\(Int(viewModel.totalSteps(for: selectedMonth)))")
                     .font(.largeTitle)
                     .bold()
                     .padding(.leading, 16)
@@ -28,20 +32,49 @@ struct ContentView: View {
                 Spacer()
 
                 // Átlagos lépés jobb oldalon
-                Text("∅ \(Int(viewModel.averageSteps(for: selectedMonth)))")
-                    .font(.headline)
-                    .padding(.trailing, 16)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .contentTransition(.numericText())
-                    .transaction { t in
-                        t.animation = .default
-                    }
+                HStack {
+                    Text("∅ \(Int(viewModel.averageSteps(for: selectedMonth)))")
+                        .font(.headline)
+                        .padding(.trailing, 4)
+                    Image(systemName: averageTrendImageName())
+                        .foregroundColor(averageTrendColor())
+                        .padding(.trailing, 16)
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .contentTransition(.numericText())
+                .transaction { t in
+                    t.animation = .default
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
 
-            // Hónap címke
-            CustomMonthLabel(month: selectedMonth)
+            // Hónap címke és navigáció
+            HStack {
+                Button(action: {
+                    // Hónap visszaléptetése
+                    selectedMonth = Calendar.current.date(byAdding: .month, value: -1, to: selectedMonth) ?? selectedMonth
+                    viewModel.fetchSteps(for: selectedMonth)
+                }) {
+                    Image(systemName: "chevron.left")
+                }
+                .padding(.leading, 16)
+
+                Spacer()
+
+                CustomMonthLabel(month: selectedMonth)
+
+                Spacer()
+
+                Button(action: {
+                    // Hónap előreléptetése
+                    selectedMonth = Calendar.current.date(byAdding: .month, value: 1, to: selectedMonth) ?? selectedMonth
+                    viewModel.fetchSteps(for: selectedMonth)
+                }) {
+                    Image(systemName: "chevron.right")
+                }
+                .padding(.trailing, 16)
+            }
 
             // Napok betűi
             WeekdayLabelsView()
@@ -54,6 +87,7 @@ struct ContentView: View {
                 .environmentObject(viewModel)
                 .onAppear {
                     viewModel.requestHealthKitAuthorization()
+                    viewModel.fetchSteps(for: selectedMonth)
                 }
 
             Spacer().frame(height: 24)
@@ -77,7 +111,7 @@ struct ContentView: View {
 
             // Frissítési gomb a naptár alatt
             Button(action: {
-                viewModel.fetchStepsForCurrentMonth()
+                viewModel.fetchSteps(for: selectedMonth)
             }) {
                 Text("Adatok frissítése")
                     .font(.headline)
@@ -117,6 +151,40 @@ struct ContentView: View {
         formatter.dateStyle = .long
         formatter.locale = Locale(identifier: "hu_HU")
         return formatter.string(from: date)
+    }
+
+    private func averageTrendImageName() -> String {
+        let calendar = Calendar.current
+        guard let previousMonthDate = calendar.date(byAdding: .month, value: -1, to: selectedMonth) else {
+            return "minus"
+        }
+        let currentAverage = viewModel.averageSteps(for: selectedMonth)
+        let previousAverage = viewModel.averageSteps(for: previousMonthDate)
+
+        if currentAverage > previousAverage {
+            return "arrow.up.right"
+        } else if currentAverage < previousAverage {
+            return "arrow.down.right"
+        } else {
+            return "minus"
+        }
+    }
+
+    private func averageTrendColor() -> Color {
+        let calendar = Calendar.current
+        guard let previousMonthDate = calendar.date(byAdding: .month, value: -1, to: selectedMonth) else {
+            return .gray
+        }
+        let currentAverage = viewModel.averageSteps(for: selectedMonth)
+        let previousAverage = viewModel.averageSteps(for: previousMonthDate)
+
+        if currentAverage > previousAverage {
+            return .green
+        } else if currentAverage < previousAverage {
+            return .red
+        } else {
+            return .gray
+        }
     }
 }
 
