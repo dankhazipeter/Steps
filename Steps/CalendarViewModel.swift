@@ -104,7 +104,7 @@ class CalendarViewModel: ObservableObject {
         return stepsInMonth.values.reduce(0, +)
     }
 
-    func averageSteps(for month: Date) -> Double {
+    func averageSteps(for month: Date, includeFullMonth: Bool = false) -> Double {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
 
@@ -116,11 +116,12 @@ class CalendarViewModel: ObservableObject {
         let endDate: Date
         let daysCount: Int
 
-        if isCurrentMonth {
-            // Az endDate a mai nap utáni nap, hogy a mai nap is belekerüljön a szűrésbe
+        if isCurrentMonth && !includeFullMonth {
+            // Ha az aktuális hónap, és nem kérjük a teljes hónapot, akkor az endDate a mai nap utáni nap, hogy a mai nap is belekerüljön
             endDate = calendar.date(byAdding: .day, value: 1, to: today)!
             daysCount = calendar.dateComponents([.day], from: startOfMonth, to: today).day! + 1
         } else {
+            // Ha teljes hónapot kérünk, akkor az endDate a hónap utolsó napja
             guard let endOfMonth = calendar.date(byAdding: .month, value: 1, to: startOfMonth) else {
                 return 0
             }

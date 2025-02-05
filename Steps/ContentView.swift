@@ -22,7 +22,7 @@ struct ContentView: View {
                 Text("\(Int(viewModel.totalSteps(for: selectedMonth)))")
                     .font(.largeTitle)
                     .bold()
-                    .padding(.leading, 16)
+                    .padding(.leading, 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentTransition(.numericText())
                     .transaction { t in
@@ -31,6 +31,18 @@ struct ContentView: View {
 
                 Spacer()
 
+                // Az aktuális havi átlag kiírása, ha az aktuális hónapban vagyunk
+                if Calendar.current.isDate(selectedMonth, equalTo: Date(), toGranularity: .month) {
+                    Text("∅ \(Int(viewModel.averageSteps(for: selectedMonth, includeFullMonth: true)))")
+                        .font(.headline)
+                        .padding(.trailing, 4)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .contentTransition(.numericText())
+                        .transaction { t in
+                            t.animation = .default
+                        }
+                }
+                
                 // Átlagos lépés jobb oldalon
                 HStack {
                     Text("∅ \(Int(viewModel.averageSteps(for: selectedMonth)))")
@@ -38,7 +50,7 @@ struct ContentView: View {
                         .padding(.trailing, 4)
                     Image(systemName: averageTrendImageName())
                         .foregroundColor(averageTrendColor())
-                        .padding(.trailing, 16)
+                        .padding(.trailing, 0)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .contentTransition(.numericText())
