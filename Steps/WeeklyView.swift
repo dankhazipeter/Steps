@@ -108,6 +108,17 @@ struct WeeklyView: View {
 
             // Bar Chart for weekly steps
             Chart {
+                // Add the 10,000 steps goal line
+                RuleMark(y: .value("Cél", 10000))
+                    .foregroundStyle(.green) // Style the goal line
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [5])) // Make it dashed
+                    .annotation(position: .top, alignment: .leading) {
+                        Text("Cél: 10k")
+                            .font(.caption)
+                            .foregroundColor(.green)
+                            .padding(.leading, 4)
+                    }
+
                 ForEach(daysOfWeek, id: \.self) { date in
                     let steps = viewModel.stepsForDate(date)
                     // Create a BarMark for each day
@@ -127,15 +138,18 @@ struct WeeklyView: View {
                 }
             }
             .chartYAxis {
-                // Customize Y-axis if needed, e.g., hide labels
-                 AxisMarks(preset: .automatic, position: .leading)
+                // Remove labels and ticks from Y-axis, keep the axis line implicitly
+                 AxisMarks(position: .leading) { _ in 
+                    // AxisTick() // Removed ticks
+                    // AxisValueLabel() // Removed labels
+                 }
             }
             .chartXAxis {
                  // Use day names on X-axis
                  AxisMarks(values: .automatic) { value in
-                     AxisGridLine() // Add grid lines if desired
-                     AxisTick()     // Add ticks
-                     AxisValueLabel() // Show the day labels
+                     AxisGridLine() // Keep X-axis grid lines for day separation
+                     AxisTick()     
+                     AxisValueLabel() 
                  }
              }
             .frame(height: 250) // Set a fixed height for the chart
