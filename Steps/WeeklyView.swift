@@ -102,17 +102,17 @@ struct WeeklyView: View {
             .padding(.horizontal) // Match MonthlyView padding
             .padding(.top) // Add top padding like in MonthlyView
 
-            // Week navigation and range display (Modified Actions)
+            // Week navigation and range display (Modified Actions with Animation)
             HStack {
                 Button(action: {
-                    // Calculate the new week start date
                     let newWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
-                    // Check if data needs fetching for the new week
                     if needsFetching(for: newWeekStartDate) {
                         viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
                     }
-                    // Update the current week
-                    currentWeekStartDate = newWeekStartDate
+                    // Wrap the state change in withAnimation
+                    withAnimation {
+                        currentWeekStartDate = newWeekStartDate
+                    }
                 }) {
                     Image(systemName: "chevron.left")
                 }
@@ -126,14 +126,14 @@ struct WeeklyView: View {
                 Spacer()
 
                 Button(action: {
-                    // Calculate the new week start date
                     let newWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate
-                    // Check if data needs fetching for the new week
                     if needsFetching(for: newWeekStartDate) {
                         viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
                     }
-                    // Update the current week
-                    currentWeekStartDate = newWeekStartDate
+                    // Wrap the state change in withAnimation
+                    withAnimation {
+                        currentWeekStartDate = newWeekStartDate
+                    }
                 }) {
                     Image(systemName: "chevron.right")
                 }
@@ -153,12 +153,13 @@ struct WeeklyView: View {
                             .padding(.leading, 4)
                     }
 
-                ForEach(daysOfWeek, id: \.self) { date in
+                // Use enumerated() to get index and date, identify by index
+                ForEach(Array(daysOfWeek.enumerated()), id: \.offset) { index, date in
                     let steps = viewModel.stepsForDate(date)
                     // Create a BarMark for each day
                     BarMark(
-                        x: .value("Nap", shortDayName(for: date)),
-                        y: .value("Lépés", steps > 0 ? steps : 0) // Ensure non-negative steps
+                        x: .value("Nap", shortDayName(for: date)), // Still use day name for X-axis label
+                        y: .value("Lépés", steps > 0 ? steps : 0)
                     )
                     .foregroundStyle(Color.blue.gradient) // Style the bar
                     .annotation(position: .top, alignment: .center) {
