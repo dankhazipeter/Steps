@@ -4,6 +4,7 @@ import Charts // Import Charts framework
 struct WeeklyView: View {
     @StateObject var viewModel: CalendarViewModel
     @State private var currentWeekStartDate: Date = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
+    @State private var isAnimating: Bool = false // <-- Add this state variable
 
     // Initialize with a ViewModel, defaulting to a new instance
     init(viewModel: CalendarViewModel = CalendarViewModel()) {
@@ -102,16 +103,22 @@ struct WeeklyView: View {
             .padding(.horizontal) // Match MonthlyView padding
             .padding(.top) // Add top padding like in MonthlyView
 
-            // Week navigation and range display (Modified Actions with Animation)
+            // Week navigation and range display (Adjusted Animation Timing)
             HStack {
                 Button(action: {
                     let newWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
                     if needsFetching(for: newWeekStartDate) {
                         viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
                     }
-                    // Wrap the state change in withAnimation
-                    withAnimation {
+                    isAnimating = true // Hide text immediately
+                    // Animate bars
+                    withAnimation(.easeInOut(duration: 0.2)) {
                         currentWeekStartDate = newWeekStartDate
+                    }
+                    // Schedule text reveal precisely after 0.2 seconds
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        // isAnimating = false // This will trigger the text animation via .animation modifier
+                        isAnimating = false
                     }
                 }) {
                     Image(systemName: "chevron.left")
@@ -130,9 +137,15 @@ struct WeeklyView: View {
                     if needsFetching(for: newWeekStartDate) {
                         viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
                     }
-                    // Wrap the state change in withAnimation
-                    withAnimation {
+                    isAnimating = true // Hide text immediately
+                    // Animate bars
+                    withAnimation(.easeInOut(duration: 0.2)) {
                         currentWeekStartDate = newWeekStartDate
+                    }
+                    // Schedule text reveal precisely after 0.2 seconds
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                       // isAnimating = false // This will trigger the text animation via .animation modifier
+                        isAnimating = false
                     }
                 }) {
                     Image(systemName: "chevron.right")
@@ -163,11 +176,19 @@ struct WeeklyView: View {
                     )
                     .foregroundStyle(Color.blue.gradient) // Style the bar
                     .annotation(position: .top, alignment: .center) {
-                        // Add step count annotation if steps > 0
+                        // Only create the Text view if steps > 0
                         if steps > 0 {
                             Text("\(Int(steps))")
-                                .font(.caption)
+                                .font(.system(size: 9)) // Changed from .footnote to .system(size: 9)
                                 .foregroundColor(.gray)
+                                .opacity(isAnimating ? 0 : 1)
+                                .rotation3DEffect(
+                                    .degrees(isAnimating ? -90 : 0),
+                                    axis: (x: 1.0, y: 0.0, z: 0.0),
+                                    anchor: .bottom
+                                )
+                                // Specify duration for text animation
+                                .animation(.easeInOut(duration: 0.2), value: isAnimating) // <-- Changed duration back to 0.2
                         }
                     }
                 }
