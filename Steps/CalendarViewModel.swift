@@ -4,7 +4,7 @@ import HealthKit
 class CalendarViewModel: ObservableObject {
     @Published var stepsData: [Date: Double] = [:]
     let healthKitSetup = HealthKitSetup()
-    private let isPreview: Bool
+    let isPreview: Bool
 
     init(isPreview: Bool = false) {
         self.isPreview = isPreview
@@ -168,5 +168,28 @@ class CalendarViewModel: ObservableObject {
         
         // Avoid division by zero if the week hasn't started yet or no data is available
         return daysCounted > 0 ? totalSteps / Double(daysCounted) : 0
+    }
+
+    // Fetch steps for a specific week interval
+    func fetchSteps(forWeekStarting startDate: Date) {
+        if isPreview {
+            // In preview mode, we might not need to fetch dynamically,
+            // or we could generate dummy data for the requested week.
+            // For now, let's just return to avoid unnecessary operations.
+            // We could enhance this later if needed for previews.
+            // generateDummyData(for: startDate) // Example if dummy data needed per week
+            return
+        }
+
+        let calendar = Calendar.current
+        // Ensure we get the start of the week according to the calendar's definition
+        guard let startOfWeek = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: startDate)),
+              let weekInterval = calendar.dateInterval(of: .weekOfYear, for: startOfWeek) else {
+            print("Error: Could not calculate week interval for \(startDate)")
+            return
+        }
+
+        print("Fetching steps for week interval: \(weekInterval)") // Debugging log
+        fetchSteps(for: weekInterval) // Call the existing private fetch function
     }
 }

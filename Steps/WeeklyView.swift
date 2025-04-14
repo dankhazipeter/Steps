@@ -52,6 +52,28 @@ struct WeeklyView: View {
         return formatter.string(from: date).capitalized // Capitalize for consistency
     }
 
+    // Helper function to check if data exists for the week
+    private func needsFetching(for weekStartDate: Date) -> Bool {
+        // Don't fetch in preview mode
+        guard !viewModel.isPreview else { return false }
+        
+        let calendar = Calendar.current
+        for i in 0..<7 {
+            if let date = calendar.date(byAdding: .day, value: i, to: weekStartDate) {
+                let dateKey = calendar.startOfDay(for: date)
+                // Check if the key exists in the dictionary
+                if viewModel.stepsData[dateKey] == nil {
+                    print("Data missing for \(dateKey), fetching needed for week starting \(weekStartDate)") // Debug log
+                    // If data for any day in the week is missing, fetch is needed
+                    return true
+                }
+            }
+        }
+        // Data exists for all days in the week
+        print("Data already exists for week starting \(weekStartDate)") // Debug log
+        return false
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             // Weekly Summary Row (Moved Up)
@@ -80,11 +102,17 @@ struct WeeklyView: View {
             .padding(.horizontal) // Match MonthlyView padding
             .padding(.top) // Add top padding like in MonthlyView
 
-            // Week navigation and range display (Moved Down)
+            // Week navigation and range display (Modified Actions)
             HStack {
                 Button(action: {
-                    // Go back one week
-                    currentWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
+                    // Calculate the new week start date
+                    let newWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
+                    // Check if data needs fetching for the new week
+                    if needsFetching(for: newWeekStartDate) {
+                        viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
+                    }
+                    // Update the current week
+                    currentWeekStartDate = newWeekStartDate
                 }) {
                     Image(systemName: "chevron.left")
                 }
@@ -98,8 +126,14 @@ struct WeeklyView: View {
                 Spacer()
 
                 Button(action: {
-                    // Go forward one week
-                    currentWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate
+                    // Calculate the new week start date
+                    let newWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate
+                    // Check if data needs fetching for the new week
+                    if needsFetching(for: newWeekStartDate) {
+                        viewModel.fetchSteps(forWeekStarting: newWeekStartDate)
+                    }
+                    // Update the current week
+                    currentWeekStartDate = newWeekStartDate
                 }) {
                     Image(systemName: "chevron.right")
                 }
