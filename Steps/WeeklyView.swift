@@ -1,12 +1,159 @@
-
 import SwiftUI
+import Charts // Import Charts framework
 
 struct WeeklyView: View {
+    @StateObject var viewModel: CalendarViewModel
+    @State private var currentWeekStartDate: Date = Calendar.current.date(from: Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
+
+    // Initialize with a ViewModel, defaulting to a new instance
+    init(viewModel: CalendarViewModel = CalendarViewModel()) {
+        _viewModel = StateObject(wrappedValue: viewModel)
+    }
+
+    // Calculate the dates for the current week
+    private var daysOfWeek: [Date] {
+        (0..<7).compactMap { dayOffset in
+            Calendar.current.date(byAdding: .day, value: dayOffset, to: currentWeekStartDate)
+        }
+    }
+
+    // Format the week range string
+    private var weekRangeString: String {
+        let calendar = Calendar.current
+        guard let endDate = calendar.date(byAdding: .day, value: 6, to: currentWeekStartDate) else {
+            return "Hiba"
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "hu_HU")
+        
+        let startMonth = calendar.component(.month, from: currentWeekStartDate)
+        let endMonth = calendar.component(.month, from: endDate)
+
+        // Format based on whether the week spans across months
+        if startMonth == endMonth {
+            formatter.dateFormat = "yyyy. MMMM d."
+            let startDayString = formatter.string(from: currentWeekStartDate)
+            formatter.dateFormat = "d."
+            let endDayString = formatter.string(from: endDate)
+            return "\(startDayString) - \(endDayString)"
+        } else {
+            formatter.dateFormat = "yyyy. MMM d."
+            let startDayString = formatter.string(from: currentWeekStartDate)
+            let endDayString = formatter.string(from: endDate)
+            return "\(startDayString) - \(endDayString)"
+        }
+    }
+    
+    // Get the short day name (e.g., "Hét")
+    private func shortDayName(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "hu_HU")
+        formatter.dateFormat = "EEE" // Use "EEE" for short day name like "Hét", "Kedd", "Sze"
+        return formatter.string(from: date).capitalized // Capitalize for consistency
+    }
+
     var body: some View {
-        Text("Heti nézet tartalma") // Ideiglenes tartalom
+        VStack(alignment: .leading, spacing: 16) {
+            // Weekly Summary Row (Moved Up)
+            HStack {
+                // Total steps on the left
+                Text("\(Int(viewModel.totalSteps(forWeekStarting: currentWeekStartDate)))")
+                    .font(.largeTitle)
+                    .bold()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentTransition(.numericText())
+                    .transaction { t in
+                        t.animation = .default
+                    }
+
+                Spacer()
+
+                // Average steps on the right
+                Text("∅ \(Int(viewModel.averageSteps(forWeekStarting: currentWeekStartDate)))")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentTransition(.numericText())
+                    .transaction { t in
+                        t.animation = .default
+                    }
+            }
+            .padding(.horizontal) // Match MonthlyView padding
+            .padding(.top) // Add top padding like in MonthlyView
+
+            // Week navigation and range display (Moved Down)
+            HStack {
+                Button(action: {
+                    // Go back one week
+                    currentWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
+                }) {
+                    Image(systemName: "chevron.left")
+                }
+                .padding(.leading)
+
+                Spacer()
+
+                Text(weekRangeString)
+                    .font(.headline)
+
+                Spacer()
+
+                Button(action: {
+                    // Go forward one week
+                    currentWeekStartDate = Calendar.current.date(byAdding: .weekOfYear, value: 1, to: currentWeekStartDate) ?? currentWeekStartDate
+                }) {
+                    Image(systemName: "chevron.right")
+                }
+                .padding(.trailing)
+            }
+
+            // Bar Chart for weekly steps
+            Chart {
+                ForEach(daysOfWeek, id: \.self) { date in
+                    let steps = viewModel.stepsForDate(date)
+                    // Create a BarMark for each day
+                    BarMark(
+                        x: .value("Nap", shortDayName(for: date)),
+                        y: .value("Lépés", steps > 0 ? steps : 0) // Ensure non-negative steps
+                    )
+                    .foregroundStyle(Color.blue.gradient) // Style the bar
+                    .annotation(position: .top, alignment: .center) {
+                        // Add step count annotation if steps > 0
+                        if steps > 0 {
+                            Text("\(Int(steps))")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                }
+            }
+            .chartYAxis {
+                // Customize Y-axis if needed, e.g., hide labels
+                 AxisMarks(preset: .automatic, position: .leading)
+            }
+            .chartXAxis {
+                 // Use day names on X-axis
+                 AxisMarks(values: .automatic) { value in
+                     AxisGridLine() // Add grid lines if desired
+                     AxisTick()     // Add ticks
+                     AxisValueLabel() // Show the day labels
+                 }
+             }
+            .frame(height: 250) // Set a fixed height for the chart
+            .padding(.horizontal)
+            
+            Spacer() // Pushes content to the top
+
+        }
+        .onAppear {
+            // Fetch data when the view appears
+            viewModel.requestHealthKitAuthorization()
+            // Fetch steps for the entire week's range (optional optimization)
+            // For now, viewModel.stepsForDate will fetch individually if needed
+        }
     }
 }
 
 #Preview {
-    WeeklyView()
+    // Provide a ViewModel for the preview, using isPreview flag
+    WeeklyView(viewModel: CalendarViewModel(isPreview: true))
 }

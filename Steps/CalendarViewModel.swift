@@ -134,4 +134,39 @@ class CalendarViewModel: ObservableObject {
 
         return daysCount > 0 ? totalSteps / Double(daysCount) : 0
     }
+
+    // Calculate total steps for a specific week starting on startDate
+    func totalSteps(forWeekStarting startDate: Date) -> Double {
+        let calendar = Calendar.current
+        var total: Double = 0
+        for i in 0..<7 {
+            if let date = calendar.date(byAdding: .day, value: i, to: startDate) {
+                total += stepsForDate(date)
+            }
+        }
+        return total
+    }
+
+    // Calculate average steps for a specific week starting on startDate, up to today
+    func averageSteps(forWeekStarting startDate: Date) -> Double {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        var totalSteps: Double = 0
+        var daysCounted: Int = 0
+
+        for i in 0..<7 {
+            guard let date = calendar.date(byAdding: .day, value: i, to: startDate) else { continue }
+            // Only count days up to today for the average calculation
+            if date <= today {
+                totalSteps += stepsForDate(date)
+                daysCounted += 1
+            } else {
+                 // If the week extends into the future, stop counting
+                 break
+            }
+        }
+        
+        // Avoid division by zero if the week hasn't started yet or no data is available
+        return daysCounted > 0 ? totalSteps / Double(daysCounted) : 0
+    }
 }

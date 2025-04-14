@@ -33,7 +33,7 @@ struct StepsApp: App {
                 Label("Havi nézet", systemImage: "calendar")
             }
 
-        WeeklyView() // Removed viewModel parameter
+        WeeklyView(viewModel: CalendarViewModel(isPreview: true))
             .tabItem {
                 Label("Heti nézet", systemImage: "calendar.day.timeline.leading")
             }
