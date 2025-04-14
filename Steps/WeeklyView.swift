@@ -154,6 +154,15 @@ struct WeeklyView: View {
              }
             .frame(height: 250) // Set a fixed height for the chart
             .padding(.horizontal)
+
+            // Conditional message for reaching 100k steps
+            if viewModel.totalSteps(forWeekStarting: currentWeekStartDate) >= 100000 {
+                Text("Krisi szint teljesítve, most már vele is versenyezhetsz! 🎉")
+                    .font(.subheadline)
+                    .foregroundColor(.green)
+                    .padding(.horizontal)
+                    .padding(.top, 8) // Add some space above the text
+            }
             
             Spacer() // Pushes content to the top
 

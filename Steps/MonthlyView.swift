@@ -58,7 +58,7 @@ struct MonthlyView: View {
                     t.animation = .default
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal)
             .padding(.top, 16)
 
             // Hónap címke és navigáció
