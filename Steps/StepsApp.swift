@@ -11,7 +11,31 @@ import SwiftUI
 struct StepsApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            TabView {
+                MonthlyView() // Use the renamed MonthlyView struct
+                    .tabItem {
+                        Label("Havi nézet", systemImage: "calendar")
+                    }
+
+                WeeklyView() // Use the new WeeklyView struct
+                    .tabItem {
+                        Label("Heti nézet", systemImage: "calendar.day.timeline.leading")
+                    }
+            }
         }
+    }
+}
+
+#Preview {
+    TabView {
+        MonthlyView(viewModel: CalendarViewModel(isPreview: true))
+            .tabItem {
+                Label("Havi nézet", systemImage: "calendar")
+            }
+
+        WeeklyView() // Removed viewModel parameter
+            .tabItem {
+                Label("Heti nézet", systemImage: "calendar.day.timeline.leading")
+            }
     }
 }

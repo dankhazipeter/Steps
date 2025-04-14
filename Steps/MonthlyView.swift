@@ -1,7 +1,7 @@
 import SwiftUI
 import MijickCalendarView
 
-struct ContentView: View {
+struct MonthlyView: View {
     @State private var selectedDate: Date? = Date()
     @State private var selectedMonth: Date = {
         let calendar = Calendar.current
@@ -135,7 +135,7 @@ struct ContentView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 16)
-        }
+        }.padding(.bottom, 16)
     }
 
     private func configureCalendar(_ config: CalendarConfig) -> CalendarConfig {
@@ -201,5 +201,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(viewModel: CalendarViewModel(isPreview: true))
+    MonthlyView(viewModel: CalendarViewModel(isPreview: true))
 }

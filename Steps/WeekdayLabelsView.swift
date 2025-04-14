@@ -27,5 +27,5 @@ struct WeekdayLabelsView: View {
 }
 
 #Preview {
-    ContentView()
+    MonthlyView()
 }
