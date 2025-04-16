@@ -128,7 +128,7 @@ struct WeeklyView: View {
                 Spacer()
 
                 Text(weekRangeString)
-                    .font(.headline)
+                    .font(.title2) // Changed from .headline to .title2
 
                 Spacer()
 
