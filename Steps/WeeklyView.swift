@@ -77,9 +77,9 @@ struct WeeklyView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Weekly Summary Row (Moved Up)
+            // Weekly Summary Row (Updated with Trend Arrow)
             HStack {
-                // Total steps on the left
+                // Total steps on the left (existing code)
                 Text("\(Int(viewModel.totalSteps(forWeekStarting: currentWeekStartDate)))")
                     .font(.largeTitle)
                     .bold()
@@ -91,14 +91,23 @@ struct WeeklyView: View {
 
                 Spacer()
 
-                // Average steps on the right
-                Text("∅ \(Int(viewModel.averageSteps(forWeekStarting: currentWeekStartDate)))")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .contentTransition(.numericText())
-                    .transaction { t in
-                        t.animation = .default
-                    }
+                // Average steps and trend arrow on the right
+                HStack(spacing: 4) { // Add spacing between text and arrow
+                    Text("∅ \(Int(viewModel.averageSteps(forWeekStarting: currentWeekStartDate)))")
+                        .font(.headline)
+                        // .frame(maxWidth: .infinity, alignment: .trailing) // Remove frame from here
+                        .contentTransition(.numericText())
+                        .transaction { t in
+                            t.animation = .default
+                        }
+                    
+                    // Add the trend arrow image
+                    Image(systemName: weeklyAverageTrendImageName())
+                        .foregroundColor(weeklyAverageTrendColor())
+                        // .padding(.trailing, 0) // Adjust padding if needed
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing) // Apply frame to the inner HStack
+
             }
             .padding(.horizontal) // Match MonthlyView padding
             .padding(.top) // Add top padding like in MonthlyView
@@ -228,6 +237,45 @@ struct WeeklyView: View {
             viewModel.requestHealthKitAuthorization()
             // Fetch steps for the entire week's range (optional optimization)
             // For now, viewModel.stepsForDate will fetch individually if needed
+        }
+    }
+
+    // MARK: - Trend Helpers
+
+    private var previousWeekStartDate: Date {
+        Calendar.current.date(byAdding: .weekOfYear, value: -1, to: currentWeekStartDate) ?? currentWeekStartDate
+    }
+
+    private func weeklyAverageTrendImageName() -> String {
+        let currentAverage = viewModel.averageSteps(forWeekStarting: currentWeekStartDate)
+        // Ensure previous week's data is potentially fetched/available
+        let previousAverage = viewModel.averageSteps(forWeekStarting: previousWeekStartDate)
+
+        // Avoid showing trend if previous average is 0 (likely no data or start)
+        guard previousAverage > 0 else { return "minus" }
+
+        if currentAverage > previousAverage {
+            return "arrow.up.right"
+        } else if currentAverage < previousAverage {
+            return "arrow.down.right"
+        } else {
+            return "minus"
+        }
+    }
+
+    private func weeklyAverageTrendColor() -> Color {
+        let currentAverage = viewModel.averageSteps(forWeekStarting: currentWeekStartDate)
+        let previousAverage = viewModel.averageSteps(forWeekStarting: previousWeekStartDate)
+
+        // Avoid coloring trend if previous average is 0
+        guard previousAverage > 0 else { return .gray }
+
+        if currentAverage > previousAverage {
+            return .green
+        } else if currentAverage < previousAverage {
+            return .red
+        } else {
+            return .gray
         }
     }
 }
