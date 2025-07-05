@@ -192,4 +192,43 @@ class CalendarViewModel: ObservableObject {
         print("Fetching steps for week interval: \(weekInterval)") // Debugging log
         fetchSteps(for: weekInterval) // Call the existing private fetch function
     }
+    
+    func requiredDailyAverageToReachGoal(goal: Double = 10_000, for month: Date) -> Double {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        // Check if we're in the current month
+        guard calendar.isDate(today, equalTo: month, toGranularity: .month) else {
+            return 0
+        }
+        
+        // Get the start of the month
+        guard let startOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: month)) else {
+            return 0
+        }
+        
+        // Calculate days in month and days remaining
+        guard let totalDaysInMonth = calendar.range(of: .day, in: .month, for: month)?.count else {
+            return 0
+        }
+        
+        // Calculate days passed (including today) and remaining
+        let daysPassed = calendar.dateComponents([.day], from: startOfMonth, to: today).day! + 1
+        let daysRemaining = totalDaysInMonth - daysPassed
+        
+        // If we're at or past the end of the month, return 0
+        guard daysRemaining > 0 else {
+            return 0
+        }
+        
+        // Calculate total steps needed and steps already taken
+        let totalNeeded = goal * Double(totalDaysInMonth)
+        let stepsSoFar = totalSteps(for: month)
+        
+        // Calculate required average for remaining days
+        let remainingNeeded = max(0, totalNeeded - stepsSoFar)
+        let requiredAverage = remainingNeeded / Double(daysRemaining)
+        
+        return requiredAverage
+    }
 }

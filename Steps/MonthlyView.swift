@@ -1,6 +1,27 @@
 import SwiftUI
 import MijickCalendarView
 
+extension Int {
+    var formattedWithSeparator: String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = " "
+        formatter.usesGroupingSeparator = true
+        return formatter.string(from: NSNumber(value: self)) ?? String(self)
+    }
+}
+
+extension Double {
+    var formattedWithSeparator: String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = " "
+        formatter.usesGroupingSeparator = true
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: self)) ?? String(format: "%.0f", self)
+    }
+}
+
 struct MonthlyView: View {
     @State private var selectedDate: Date? = Date()
     @State private var selectedMonth: Date = {
@@ -120,6 +141,42 @@ struct MonthlyView: View {
             }
 
             Spacer()
+            
+            // Szükséges napi átlag a 10.000-es célhoz
+            if Calendar.current.isDate(selectedMonth, equalTo: Date(), toGranularity: .month) {
+                let requiredAverage = viewModel.requiredDailyAverageToReachGoal(for: selectedMonth)
+                let currentAverage = viewModel.averageSteps(for: selectedMonth, includeFullMonth: false)
+                let isAheadOfGoal = currentAverage >= 10_000
+                
+                VStack(spacing: 4) {
+                    Text("A 10.000-es havi átlag eléréséhez:")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(Int(requiredAverage).formattedWithSeparator)
+                            .font(.title2)
+                            .bold()
+                            .foregroundColor(isAheadOfGoal ? .green : .primary)
+                        
+                        Text("lépés/nap a hónap hátralévő napjaiban")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    if isAheadOfGoal {
+                        Text("Jó hír! Már elérted a havi célodat!")
+                            .font(.caption)
+                            .foregroundColor(.green)
+                            .padding(.top, 4)
+                    }
+                }
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+                .padding(.horizontal, 24)
+            }
 
             // Frissítési gomb a naptár alatt
             Button(action: {
