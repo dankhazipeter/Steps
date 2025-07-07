@@ -145,8 +145,8 @@ struct MonthlyView: View {
             // Szükséges napi átlag a 10.000-es célhoz
             if Calendar.current.isDate(selectedMonth, equalTo: Date(), toGranularity: .month) {
                 let requiredAverage = viewModel.requiredDailyAverageToReachGoal(for: selectedMonth)
-                let currentAverage = viewModel.averageSteps(for: selectedMonth, includeFullMonth: false)
-                let isAheadOfGoal = currentAverage >= 10_000
+                let fullMonthAverage = viewModel.averageSteps(for: selectedMonth, includeFullMonth: true)
+                let isAheadOfGoal = fullMonthAverage >= 10_000
                 
                 VStack(spacing: 4) {
                     Text("A 10.000-es havi átlag eléréséhez:")
