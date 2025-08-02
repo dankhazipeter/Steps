@@ -5,6 +5,7 @@ class CalendarViewModel: ObservableObject {
     @Published var stepsData: [Date: Double] = [:]
     let healthKitSetup = HealthKitSetup()
     let isPreview: Bool
+    private let firebaseManager = FirebaseManager.shared
 
     init(isPreview: Bool = false) {
         self.isPreview = isPreview
@@ -84,6 +85,18 @@ class CalendarViewModel: ObservableObject {
         let calendar = Calendar.current
         var date = interval.start
         let endDate = interval.end
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        
+        var pendingFetches = 0
+        var completedFetches = 0
+        
+        // Count how many fetches we'll do
+        var tempDate = date
+        while tempDate < endDate {
+            pendingFetches += 1
+            tempDate = calendar.date(byAdding: .day, value: 1, to: tempDate)!
+        }
 
         while date < endDate {
             let currentDate = date
@@ -91,6 +104,18 @@ class CalendarViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     let dateKey = calendar.startOfDay(for: currentDate)
                     self.stepsData[dateKey] = steps
+                    
+                    completedFetches += 1
+                    
+                    // When all fetches are complete, sync today and yesterday if they were in the interval
+                    if completedFetches == pendingFetches {
+                        let intervalContainsToday = interval.contains(today)
+                        let intervalContainsYesterday = interval.contains(yesterday)
+                        
+                        if intervalContainsToday || intervalContainsYesterday {
+                            self.syncTodayAndYesterdayToFirebase()
+                        }
+                    }
                 }
             }
             date = calendar.date(byAdding: .day, value: 1, to: date)!
@@ -230,5 +255,24 @@ class CalendarViewModel: ObservableObject {
         let requiredAverage = remainingNeeded / Double(daysRemaining)
         
         return requiredAverage
+    }
+    
+    // Manually sync today's and yesterday's step data to Firebase
+    func syncTodayAndYesterdayToFirebase() {
+        guard !isPreview else { return }
+        
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        
+        let todaySteps = stepsForDate(today)
+        let yesterdaySteps = stepsForDate(yesterday)
+        
+        Task {
+            await firebaseManager.saveTodayAndYesterdayStepData(
+                todaySteps: Int(todaySteps), 
+                yesterdaySteps: Int(yesterdaySteps)
+            )
+        }
     }
 }

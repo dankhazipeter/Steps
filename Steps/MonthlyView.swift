@@ -181,6 +181,7 @@ struct MonthlyView: View {
             // Frissítési gomb a naptár alatt
             Button(action: {
                 viewModel.fetchSteps(for: selectedMonth)
+                viewModel.syncTodayAndYesterdayToFirebase()
             }) {
                 Text("Adatok frissítése")
                     .font(.headline)

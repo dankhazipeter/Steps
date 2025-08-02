@@ -234,6 +234,7 @@ struct WeeklyView: View {
             // Frissítési gomb a heti nézet alatt
             Button(action: {
                 viewModel.fetchSteps(forWeekStarting: currentWeekStartDate)
+                viewModel.syncTodayAndYesterdayToFirebase()
             }) {
                 Text("Adatok frissítése")
                     .font(.headline)
