@@ -1,0 +1,120 @@
+//
+//  ProfileView.swift
+//  Steps
+//
+//  Created by Dankházi Péter on 2025. 08. 02..
+//
+
+import SwiftUI
+
+struct ProfileView: View {
+    @State private var name: String = ""
+    @State private var email: String = ""
+    @State private var isEditing: Bool = false
+    
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 20) {
+                // Profile Header
+                VStack(spacing: 16) {
+                    Image(systemName: "person.circle.fill")
+                        .font(.system(size: 80))
+                        .foregroundColor(.blue)
+                    
+                    Text("Profil")
+                        .font(.largeTitle)
+                        .fontWeight(.bold)
+                }
+                .padding(.top, 20)
+                
+                // Profile Form
+                VStack(spacing: 20) {
+                    // Name Field
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Név")
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        
+                        if isEditing {
+                            TextField("Add meg a neved", text: $name)
+                                .textFieldStyle(RoundedBorderTextFieldStyle())
+                        } else {
+                            Text(name.isEmpty ? "Név nincs megadva" : name)
+                                .font(.body)
+                                .foregroundColor(name.isEmpty ? .secondary : .primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                        }
+                    }
+                    
+                    // Email Field
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Email cím")
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        
+                        if isEditing {
+                            TextField("Add meg az email címed", text: $email)
+                                .textFieldStyle(RoundedBorderTextFieldStyle())
+                                .keyboardType(.emailAddress)
+                                .autocapitalization(.none)
+                        } else {
+                            Text(email.isEmpty ? "Email cím nincs megadva" : email)
+                                .font(.body)
+                                .foregroundColor(email.isEmpty ? .secondary : .primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                        }
+                        
+                        // Email explanation
+                        Text("Ezzel az email címmel (Google fiók) szinkronizálja a rendszer az adatokat a StepStreak alkalmazással.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                .padding(.horizontal, 20)
+                
+                Spacer()
+                
+                // Edit/Save Button
+                Button(action: {
+                    if isEditing {
+                        saveProfile()
+                    }
+                    isEditing.toggle()
+                }) {
+                    Text(isEditing ? "Mentés" : "Szerkesztés")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .cornerRadius(10)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 30)
+            }
+            .navigationBarHidden(true)
+        }
+        .onAppear {
+            loadProfile()
+        }
+    }
+    
+    private func loadProfile() {
+        // Load saved profile data from UserDefaults
+        name = UserDefaults.standard.string(forKey: "profile_name") ?? ""
+        email = UserDefaults.standard.string(forKey: "profile_email") ?? ""
+    }
+    
+    private func saveProfile() {
+        // Save profile data to UserDefaults
+        UserDefaults.standard.set(name, forKey: "profile_name")
+        UserDefaults.standard.set(email, forKey: "profile_email")
+    }
+}
+
+#Preview {
+    ProfileView()
+}
