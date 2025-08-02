@@ -27,6 +27,11 @@ struct StepsApp: App {
                         Label("Heti nézet", systemImage: "calendar.day.timeline.leading")
                     }
                 
+                StepStreakView()
+                    .tabItem {
+                        Label("StepStreak", systemImage: "trophy")
+                    }
+                
                 ProfileView()
                     .tabItem {
                         Label("Profil", systemImage: "person.circle")
@@ -46,6 +51,11 @@ struct StepsApp: App {
         WeeklyView(viewModel: CalendarViewModel(isPreview: true))
             .tabItem {
                 Label("Heti nézet", systemImage: "calendar.day.timeline.leading")
+            }
+        
+        StepStreakView()
+            .tabItem {
+                Label("StepStreak", systemImage: "trophy")
             }
         
         ProfileView()

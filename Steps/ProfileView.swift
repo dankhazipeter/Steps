@@ -11,7 +11,6 @@ struct ProfileView: View {
     @State private var name: String = ""
     @State private var email: String = ""
     @State private var isEditing: Bool = false
-    @StateObject private var firebaseManager = FirebaseManager.shared
     
     var body: some View {
         NavigationView {
@@ -73,58 +72,6 @@ struct ProfileView: View {
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.leading)
                     }
-                    
-                    // Daily standings
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("StepStreak napi állás")
-                            .font(.headline)
-                            .foregroundColor(.primary)
-                        
-                        if firebaseManager.isLoading {
-                            HStack {
-                                ProgressView()
-                                    .scaleEffect(0.8)
-                                Text("Betöltés...")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                                Spacer()
-                            }
-                        } else {
-                            VStack(spacing: 8) {
-                                ForEach(Array(firebaseManager.dailyStandings.enumerated()), id: \.offset) { index, player in
-                                    HStack {
-                                        // Position number
-                                        Text("\(index + 1).")
-                                            .font(.body)
-                                            .fontWeight(.medium)
-                                            .foregroundColor(.secondary)
-                                            .frame(width: 25, alignment: .leading)
-                                        
-                                        // Player name
-                                        Text(player.name)
-                                            .font(.body)
-                                            .foregroundColor(.primary)
-                                        
-                                        Spacer()
-                                        
-                                        // Steps count
-                                        Text("\(player.steps.formattedWithSeparator)")
-                                            .font(.body)
-                                            .fontWeight(.medium)
-                                            .foregroundColor(.primary)
-                                    }
-                                    .padding(.vertical, 2)
-                                }
-                                
-                                if firebaseManager.dailyStandings.isEmpty {
-                                    Text("Még nincsenek mai adatok")
-                                        .font(.body)
-                                        .foregroundColor(.secondary)
-                                        .italic()
-                                }
-                            }
-                        }
-                    }
                 }
                 .padding(.horizontal, 20)
                 
@@ -152,9 +99,6 @@ struct ProfileView: View {
         }
         .onAppear {
             loadProfile()
-            Task {
-                await firebaseManager.fetchDailyStandings()
-            }
         }
     }
     
