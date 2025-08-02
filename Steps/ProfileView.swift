@@ -77,7 +77,7 @@ struct ProfileView: View {
                 
                 Spacer()
                 
-                // Edit/Save Button
+                // Edit/Save Button - positioned exactly like "Adatok frissítése" button
                 Button(action: {
                     if isEditing {
                         saveProfile()
@@ -86,14 +86,14 @@ struct ProfileView: View {
                 }) {
                     Text(isEditing ? "Mentés" : "Szerkesztés")
                         .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
                         .padding()
+                        .frame(maxWidth: .infinity)
                         .background(Color.blue)
+                        .foregroundColor(.white)
                         .cornerRadius(10)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 30)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 16)
             }
             .navigationBarHidden(true)
         }

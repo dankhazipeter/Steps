@@ -230,6 +230,21 @@ struct WeeklyView: View {
             }
             
             Spacer() // Pushes content to the top
+            
+            // Frissítési gomb a heti nézet alatt
+            Button(action: {
+                viewModel.fetchSteps(forWeekStarting: currentWeekStartDate)
+            }) {
+                Text("Adatok frissítése")
+                    .font(.headline)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
 
         }
         .onAppear {
