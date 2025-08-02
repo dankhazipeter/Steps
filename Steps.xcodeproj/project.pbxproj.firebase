@@ -1,0 +1,7 @@
+// Firebase dependencies to add to your Xcode project:
+// 1. In Xcode, go to File > Add Package Dependencies
+// 2. Add this URL: https://github.com/firebase/firebase-ios-sdk
+// 3. Select these products:
+//    - FirebaseCore
+//    - FirebaseFirestore
+// 4. Make sure to add GoogleService-Info.plist to your project bundle
