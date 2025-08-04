@@ -30,7 +30,7 @@ struct StepSubmissionData: Codable {
 
 class APIManager: ObservableObject {
     static let shared = APIManager()
-    private let baseURL = "https://stepstreak.hosting5.webdream.dev"
+    private let baseURL = "https://lepes.dgm.hu"
     
     private init() {}
     
