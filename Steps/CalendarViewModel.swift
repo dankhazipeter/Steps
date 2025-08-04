@@ -5,7 +5,7 @@ class CalendarViewModel: ObservableObject {
     @Published var stepsData: [Date: Double] = [:]
     let healthKitSetup = HealthKitSetup()
     let isPreview: Bool
-    private let firebaseManager = FirebaseManager.shared
+    private let apiManager = APIManager.shared
 
     init(isPreview: Bool = false) {
         self.isPreview = isPreview
@@ -113,7 +113,7 @@ class CalendarViewModel: ObservableObject {
                         let intervalContainsYesterday = interval.contains(yesterday)
                         
                         if intervalContainsToday || intervalContainsYesterday {
-                            self.syncTodayAndYesterdayToFirebase()
+                            self.syncTodayAndYesterdayToAPI()
                         }
                     }
                 }
@@ -257,8 +257,8 @@ class CalendarViewModel: ObservableObject {
         return requiredAverage
     }
     
-    // Manually sync today's and yesterday's step data to Firebase
-    func syncTodayAndYesterdayToFirebase() {
+    // Manually sync today's and yesterday's step data to API
+    func syncTodayAndYesterdayToAPI() {
         guard !isPreview else { return }
         
         let calendar = Calendar.current
@@ -269,7 +269,7 @@ class CalendarViewModel: ObservableObject {
         let yesterdaySteps = stepsForDate(yesterday)
         
         Task {
-            await firebaseManager.saveTodayAndYesterdayStepData(
+            await apiManager.submitTodayAndYesterdayStepData(
                 todaySteps: Int(todaySteps), 
                 yesterdaySteps: Int(yesterdaySteps)
             )
