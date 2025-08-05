@@ -28,6 +28,17 @@ struct StepSubmissionData: Codable {
     let wasUpdated: Bool
 }
 
+struct LeaderboardResponse: Codable {
+    let success: Bool
+    let message: String
+    let data: [LeaderboardEntry]
+}
+
+struct LeaderboardEntry: Codable {
+    let name: String
+    let points: Int
+}
+
 class APIManager: ObservableObject {
     static let shared = APIManager()
     private let baseURL = "https://lepes.dgm.hu"
@@ -124,6 +135,37 @@ class APIManager: ObservableObject {
         formatter.dateFormat = "yyyy-MM-dd"
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
         return formatter.string(from: yesterday)
+    }
+    
+    // Fetch leaderboard data from API
+    func fetchLeaderboard() async throws -> LeaderboardResponse {
+        guard let url = URL(string: "\(baseURL)/api/leaderboard") else {
+            throw APIError.invalidURL
+        }
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "GET"
+        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        do {
+            let (data, response) = try await URLSession.shared.data(for: urlRequest)
+            
+            guard let httpResponse = response as? HTTPURLResponse else {
+                throw APIError.invalidResponse
+            }
+            
+            if httpResponse.statusCode == 200 {
+                let leaderboardResponse = try JSONDecoder().decode(LeaderboardResponse.self, from: data)
+                return leaderboardResponse
+            } else {
+                throw APIError.serverError("Hiba a ranglista lekérésénél", nil)
+            }
+            
+        } catch let error as APIError {
+            throw error
+        } catch {
+            throw APIError.networkError(error.localizedDescription)
+        }
     }
 }
 

@@ -38,58 +38,26 @@ class FirebaseManager: ObservableObject {
         await fetchStandingsForDate(getYesterdayDateString(), isToday: false)
     }
     
-    // Fetch total points standings
+    // Fetch total points standings from API
     func fetchTotalPointsStandings() async {
         DispatchQueue.main.async {
             self.isLoading = true
         }
         
         do {
-            // Get all users
-            let usersSnapshot = try await db.collection("users").getDocuments()
-            let users = usersSnapshot.documents.map { doc in
-                let data = doc.data()
-                return (
-                    id: doc.documentID,
-                    name: data["name"] as? String ?? "Névtelen",
-                    email: data["email"] as? String ?? ""
-                )
+            let leaderboardResponse = try await APIManager.shared.fetchLeaderboard()
+            
+            // Convert API response to PlayerStanding format
+            let standings = leaderboardResponse.data.map { entry in
+                PlayerStanding(name: entry.name, value: entry.points, userId: "")
             }
-            
-            // Get all step entries
-            let stepEntriesSnapshot = try await db.collection("stepEntries").getDocuments()
-            
-            // Create a dictionary of userId -> total points
-            var userPoints: [String: Int] = [:]
-            users.forEach { user in
-                userPoints[user.id] = 0
-            }
-            
-            stepEntriesSnapshot.documents.forEach { doc in
-                let data = doc.data()
-                if let userId = data["userId"] as? String,
-                   let points = data["points"] as? Int,
-                   userPoints[userId] != nil {
-                    userPoints[userId]! += points
-                }
-            }
-            
-            // Create standings and sort by points
-            var standings: [PlayerStanding] = []
-            for user in users {
-                let points = userPoints[user.id] ?? 0
-                standings.append(PlayerStanding(name: user.name, value: points, userId: user.id))
-            }
-            
-            // Sort by points (descending order)
-            standings.sort { $0.value > $1.value }
             
             DispatchQueue.main.async {
                 self.totalPointsStandings = standings
                 self.isLoading = false
             }
         } catch {
-            print("Error fetching total points standings: \(error)")
+            print("Error fetching leaderboard from API: \(error)")
             DispatchQueue.main.async {
                 self.isLoading = false
             }
