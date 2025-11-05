@@ -11,6 +11,7 @@ struct StepSubmissionRequest: Codable {
     let email: String
     let date: String
     let steps: Int
+    let password: String
 }
 
 struct StepSubmissionResponse: Codable {
@@ -51,11 +52,18 @@ class APIManager: ObservableObject {
             throw APIError.invalidURL
         }
         
-        let request = StepSubmissionRequest(email: email, date: date, steps: steps)
+        // Get API password from UserDefaults
+        guard let apiPassword = UserDefaults.standard.string(forKey: "profile_api_password"),
+              !apiPassword.isEmpty else {
+            throw APIError.missingPassword
+        }
+        
+        let request = StepSubmissionRequest(email: email, date: date, steps: steps, password: apiPassword)
         
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("Bearer \(apiPassword)", forHTTPHeaderField: "Authorization")
         
         do {
             urlRequest.httpBody = try JSONEncoder().encode(request)
@@ -93,6 +101,12 @@ class APIManager: ObservableObject {
         guard let email = UserDefaults.standard.string(forKey: "profile_email"),
               !email.isEmpty else {
             print("No email configured, skipping API sync")
+            return
+        }
+        
+        guard let apiPassword = UserDefaults.standard.string(forKey: "profile_api_password"),
+              !apiPassword.isEmpty else {
+            print("No API password configured, skipping API sync")
             return
         }
         
@@ -143,9 +157,16 @@ class APIManager: ObservableObject {
             throw APIError.invalidURL
         }
         
+        // Get API password from UserDefaults
+        guard let apiPassword = UserDefaults.standard.string(forKey: "profile_api_password"),
+              !apiPassword.isEmpty else {
+            throw APIError.missingPassword
+        }
+        
         var urlRequest = URLRequest(url: url)
         urlRequest.httpMethod = "GET"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        urlRequest.setValue("Bearer \(apiPassword)", forHTTPHeaderField: "Authorization")
         
         do {
             let (data, response) = try await URLSession.shared.data(for: urlRequest)
@@ -175,6 +196,7 @@ enum APIError: Error, LocalizedError {
     case invalidResponse
     case networkError(String)
     case serverError(String, String?)
+    case missingPassword
     
     var errorDescription: String? {
         switch self {
@@ -192,6 +214,8 @@ enum APIError: Error, LocalizedError {
             } else {
                 return message
             }
+        case .missingPassword:
+            return "API jelszó nincs beállítva. Kérlek add meg a profilban."
         }
     }
 }

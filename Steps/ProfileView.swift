@@ -10,7 +10,9 @@ import SwiftUI
 struct ProfileView: View {
     @State private var name: String = ""
     @State private var email: String = ""
+    @State private var apiPassword: String = ""
     @State private var isEditing: Bool = false
+    @State private var isPasswordFieldFocused: Bool = false
     
     var body: some View {
         NavigationView {
@@ -72,6 +74,36 @@ struct ProfileView: View {
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.leading)
                     }
+                    
+                    // API Password Field
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("API Jelszó")
+                            .font(.headline)
+                            .foregroundColor(.primary)
+                        
+                        if isEditing {
+                            SecureField("Add meg az API jelszót", text: $apiPassword)
+                                .textFieldStyle(RoundedBorderTextFieldStyle())
+                                .onTapGesture {
+                                    if !isPasswordFieldFocused {
+                                        apiPassword = ""
+                                        isPasswordFieldFocused = true
+                                    }
+                                }
+                        } else {
+                            Text(apiPassword.isEmpty ? "API jelszó nincs megadva" : String(repeating: "*", count: 8))
+                                .font(.body)
+                                .foregroundColor(apiPassword.isEmpty ? .secondary : .primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                        }
+                        
+                        // Password explanation
+                        Text("Ez a jelszó szükséges az API adatok küldéséhez.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.leading)
+                    }
                 }
                 .padding(.horizontal, 20)
                 
@@ -81,6 +113,7 @@ struct ProfileView: View {
                 Button(action: {
                     if isEditing {
                         saveProfile()
+                        isPasswordFieldFocused = false
                     }
                     isEditing.toggle()
                 }) {
@@ -106,12 +139,14 @@ struct ProfileView: View {
         // Load saved profile data from UserDefaults
         name = UserDefaults.standard.string(forKey: "profile_name") ?? ""
         email = UserDefaults.standard.string(forKey: "profile_email") ?? ""
+        apiPassword = UserDefaults.standard.string(forKey: "profile_api_password") ?? ""
     }
     
     private func saveProfile() {
         // Save profile data to UserDefaults only
         UserDefaults.standard.set(name, forKey: "profile_name")
         UserDefaults.standard.set(email, forKey: "profile_email")
+        UserDefaults.standard.set(apiPassword, forKey: "profile_api_password")
     }
 }
 
