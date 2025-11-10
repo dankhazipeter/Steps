@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		94DB9A2A2E3E4FA600BA641B /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 94DB9A292E3E4FA600BA641B /* FirebaseCore */; };
-		94DB9A2C2E3E4FA600BA641B /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 94DB9A2B2E3E4FA600BA641B /* FirebaseFirestore */; };
 		94F5663C2CE144B4003EF418 /* MijickCalendarView in Frameworks */ = {isa = PBXBuildFile; productRef = 94F5663B2CE144B4003EF418 /* MijickCalendarView */; };
 /* End PBXBuildFile section */
 
@@ -58,9 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				94DB9A2A2E3E4FA600BA641B /* FirebaseCore in Frameworks */,
 				94F5663C2CE144B4003EF418 /* MijickCalendarView in Frameworks */,
-				94DB9A2C2E3E4FA600BA641B /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -122,8 +118,6 @@
 			name = Steps;
 			packageProductDependencies = (
 				94F5663B2CE144B4003EF418 /* MijickCalendarView */,
-				94DB9A292E3E4FA600BA641B /* FirebaseCore */,
-				94DB9A2B2E3E4FA600BA641B /* FirebaseFirestore */,
 			);
 			productName = Steps;
 			productReference = 94ED3F192CE018EF00857FE0 /* Steps.app */;
@@ -209,7 +203,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				94ED3F492CE1116200857FE0 /* XCRemoteSwiftPackageReference "CalendarView" */,
-				94DB9A282E3E4FA600BA641B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 94ED3F1A2CE018EF00857FE0 /* Products */;
@@ -584,14 +577,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		94DB9A282E3E4FA600BA641B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 12.0.0;
-			};
-		};
 		94ED3F492CE1116200857FE0 /* XCRemoteSwiftPackageReference "CalendarView" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Mijick/CalendarView";
@@ -603,16 +588,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		94DB9A292E3E4FA600BA641B /* FirebaseCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 94DB9A282E3E4FA600BA641B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseCore;
-		};
-		94DB9A2B2E3E4FA600BA641B /* FirebaseFirestore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 94DB9A282E3E4FA600BA641B /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
-			productName = FirebaseFirestore;
-		};
 		94F5663B2CE144B4003EF418 /* MijickCalendarView */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 94ED3F492CE1116200857FE0 /* XCRemoteSwiftPackageReference "CalendarView" */;
